@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.MarketingSyncMapper">
+    <select id="getUsers" resultType="com.br.marketing.infrastructure.db.po.MarketingSyncPO">
+        select * from b_marketing_sync where 1=1
+    </select>
+
+    <select id="getUsersByCustNumAndUserDate"
+            resultType="com.br.marketing.infrastructure.db.po.MarketingSyncPO"
+            parameterType="com.br.marketing.domain.marketingsyncuser.model.dto.UserValidDTO">
+        select *
+        from b_marketing_sync_${userValidDTO.apiCode}
+        where cust_num in
+        <foreach collection="userValidDTO.custNums" item="custNum" open="(" separator="," close=")">
+            #{custNum}
+        </foreach>
+        <choose>
+            <when test="userValidDTO.appletUserTypeList != null and userValidDTO.appletUserTypeList.size() > 0">
+                and (applet_date, user_type) in
+                <foreach collection="userValidDTO.appletUserTypeList" item="item" open="(" close=")" separator=",">
+                    (#{item.appletDate}, #{item.userType})
+                </foreach>
+            </when>
+            <otherwise>
+                and 1!=1
+            </otherwise>
+        </choose>
+        and status=1
+        and is_repeat in (1,2)
+    </select>
+</mapper>

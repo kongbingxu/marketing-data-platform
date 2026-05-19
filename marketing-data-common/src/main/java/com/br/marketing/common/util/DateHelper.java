@@ -1,0 +1,440 @@
+package com.br.marketing.common.util;
+
+import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTime;
+import org.joda.time.format.DateTimeFormat;
+import org.joda.time.format.DateTimeFormatter;
+
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * @Author: jinwei.li@100credit.com
+ * @Date: 2018/5/25 14:40
+ */
+@Slf4j
+public class DateHelper {
+
+    public static final String SHORT_DATE_FORMAT = "yyyyMMdd";
+    public static final String LINE_DATE_FORMAT = "yyyy-MM-dd";
+    public static final String SLASH_DATE_FORMAT = "yyyy/MM/dd";
+
+    public static final String SHORT_TIME_FORMAT = "HHmmss";
+    public static final String LINE_TIME_FORMAT = "HH-mm-ss";
+    public static final String SLASH_TIME_FORMAT = "HH/mm/ss";
+    public static final String COLON_TIME_FORMAT = "HH:mm:ss";
+
+    public static final String SHORT_DATE_TIME_FORMAT = "yyyyMMddHHmmss";
+    public static final String LINE_DATE_TIME_FORMAT = "yyyy-MM-dd-HH-mm-ss";
+    public static final String SLASH_DATE_TIME_FORMAT = "yyyy/MM/dd/HH/mm/ss";
+
+    public static final String LINE_DATE_COLON_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    public static final String LINE_DATE_COLON_TIME_FORMAT_SSS = "yyyy-MM-dd HH:mm:ss[:SSS]";
+
+    //key为正则 value为日期格式
+    private static Map<String, String> PATTERNS = new HashMap();
+
+    static {
+        {
+            PATTERNS.put("^\\d{4}-\\d{1,2}-\\d{1,2}$", "yyyy-MM-dd");
+            PATTERNS.put("^\\d{4}/\\d{1,2}/\\d{1,2}$", "yyyy/MM/dd");
+            PATTERNS.put("^\\d{6,8}$", "yyyyMMdd");
+            PATTERNS.put("^\\d{4}-\\d{1,2}-\\d{1,2}\\s\\d{1,2}:\\d{1,2}:\\d{1,2}$", "yyyy-MM-dd HH:mm:ss");
+        }
+    }
+
+    ;
+
+    /**
+     * 转换字符串为日期
+     *
+     * @param str
+     * @return
+     */
+    public static Date parseDate(String str) {
+        if (str == null) {
+            throw new IllegalArgumentException("日期格式错误");
+        }
+        str = str.trim();
+        for (Map.Entry<String, String> entry : PATTERNS.entrySet()) {
+            String key = entry.getKey();
+            if (str.matches(key)) {
+                //日期转换
+                DateTimeFormatter format = DateTimeFormat.forPattern(entry.getValue());
+                DateTime dateTime = DateTime.parse(str, format);
+                return dateTime.toDate();
+            }
+        }
+        throw new IllegalArgumentException("日期格式错误");
+    }
+
+    public static String getDateAdd(int days) {
+        SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd");
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, days);
+        return sf.format(c.getTime());
+    }
+
+    public static String getDateAddYyMmDd(int days) {
+        SimpleDateFormat sf = new SimpleDateFormat("yyyyMMdd");
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, -days);
+        return sf.format(c.getTime());
+    }
+
+    public static String getDateAddYyMmDdHhMmSs(int days) {
+        SimpleDateFormat sf = new SimpleDateFormat("yyyyMMddHHmmss");
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, -days);
+        return sf.format(c.getTime());
+    }
+
+    public static String getDateByMinute(int minute) {
+        SimpleDateFormat sf = new SimpleDateFormat("yyyyMMdd");
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.MINUTE, minute);
+        return sf.format(c.getTime());
+    }
+
+    public static String getDateByHour(int minute) {
+        SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd");
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.HOUR, minute);
+        return sf.format(c.getTime());
+    }
+
+    public static int daysBetween(String dateStr) throws ParseException {
+        Date today = new Date();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        Date compareDate = sdf.parse(dateStr);
+
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(compareDate);
+        long time1 = cal.getTimeInMillis();
+
+        cal.setTime(today);
+        long time2 = cal.getTimeInMillis();
+        long betweenDays = (time2 - time1) / (1000 * 3600 * 24);
+
+        return Integer.parseInt(String.valueOf(betweenDays));
+    }
+
+    /**
+     * 时间戳转换成日期格式字符串
+     *
+     * @param seconds 精确到秒的字符串
+     * @return
+     */
+    public static String timeStamp2Date(String seconds, String format) {
+        if (seconds == null || seconds.isEmpty() || seconds.equals("null")) {
+            return "";
+        }
+        if (format == null || format.isEmpty()) {
+            format = "yyyy-MM-dd HH:mm:ss";
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat(format);
+        return sdf.format(new Date(Long.parseLong(seconds + "000")));
+    }
+
+    /**
+     * 日期格式字符串转换成时间戳
+     *
+     * @param format 如：yyyy-MM-dd HH:mm:ss
+     * @return
+     */
+    public static String date2TimeStamp(String dateStr, String format) {
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat(format);
+            return String.valueOf(sdf.parse(dateStr).getTime() / 1000);
+        } catch (Exception e) {
+            log.error("date2TimeStamp error", e);
+        }
+        return "";
+    }
+
+    /**
+     * 两个时间之间相差距离多少天
+     *
+     * @return 相差天数
+     */
+    public static long getDistanceDays(String str1, String str2) throws Exception {
+        DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+        Date one;
+        Date two;
+        long days = 0;
+        try {
+            one = df.parse(str1);
+            two = df.parse(str2);
+            long time1 = one.getTime();
+            long time2 = two.getTime();
+            long diff = time2 - time1;
+            days = diff / (1000 * 60 * 60 * 24);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return days;
+    }
+
+    /**
+     * 和当前日期相差多少分钟
+     *
+     * @param str 时间参数  格式：2009-01-01 12:00:00
+     * @return long
+     */
+    public static long getDistanceMinutes(String str) {
+        DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        long now = System.currentTimeMillis();
+        long min = 0;
+        try {
+            Date two = df.parse(str);
+            long time = two.getTime();
+            long diff = time - now;
+            min = diff / (60 * 1000);
+        } catch (ParseException e) {
+            log.error("getDistanceMinutes error", e);
+        }
+        return min > 0 ? min : min * -1;
+    }
+
+    /**
+     * 两个时间相差距离多少天多少小时多少分多少秒
+     *
+     * @param str1 时间参数 1 格式：1990-01-01 12:00:00
+     * @param str2 时间参数 2 格式：2009-01-01 12:00:00
+     * @return long[] 返回值为：{天, 时, 分, 秒}
+     */
+    public static long[] getDistanceTimes(String str1, String str2) {
+        DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        Date one;
+        Date two;
+        long day = 0;
+        long hour = 0;
+        long min = 0;
+        long sec = 0;
+        try {
+            one = df.parse(str1);
+            two = df.parse(str2);
+            long time1 = one.getTime();
+            long time2 = two.getTime();
+            long diff;
+            if (time1 < time2) {
+                diff = time2 - time1;
+            } else {
+                diff = time1 - time2;
+            }
+            day = diff / (24 * 60 * 60 * 1000);
+            hour = (diff / (60 * 60 * 1000) - day * 24);
+            min = ((diff / (60 * 1000)) - day * 24 * 60 - hour * 60);
+            sec = (diff / 1000 - day * 24 * 60 * 60 - hour * 60 * 60 - min * 60);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        long[] times = {day, hour, min, sec};
+        return times;
+    }
+
+    /**
+     * 两个时间相差距离多少天多少小时多少分多少秒
+     *
+     * @param str1 时间参数 1 格式：1990-01-01 12:00:00
+     * @param str2 时间参数 2 格式：2009-01-01 12:00:00
+     * @return String 返回值为：xx天xx小时xx分xx秒
+     */
+    public static String getDistanceTime(String str1, String str2) {
+        DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        Date one;
+        Date two;
+        long day = 0;
+        long hour = 0;
+        long min = 0;
+        long sec = 0;
+        try {
+            one = df.parse(str1);
+            two = df.parse(str2);
+            long time1 = one.getTime();
+            long time2 = two.getTime();
+            long diff;
+            if (time1 < time2) {
+                diff = time2 - time1;
+            } else {
+                diff = time1 - time2;
+            }
+            day = diff / (24 * 60 * 60 * 1000);
+            hour = (diff / (60 * 60 * 1000) - day * 24);
+            min = ((diff / (60 * 1000)) - day * 24 * 60 - hour * 60);
+            sec = (diff / 1000 - day * 24 * 60 * 60 - hour * 60 * 60 - min * 60);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return day + "天" + hour + "小时" + min + "分" + sec + "秒";
+    }
+
+    public static Date getNowDayStartTime() {
+        String timeStr = new SimpleDateFormat("yyyy-MM-dd").format(new Date()).concat(" 00:00:00");
+        try {
+            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(timeStr);
+        } catch (ParseException e) {
+            log.error(e.getMessage(), e);
+            return null;
+        }
+    }
+
+    public static Date getNowDayEndTime() {
+        String timeStr = new SimpleDateFormat("yyyy-MM-dd").format(new Date()).concat(" 23:59:59");
+        try {
+            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(timeStr);
+        } catch (ParseException e) {
+            log.error(e.getMessage(), e);
+            return null;
+        }
+    }
+
+    public static Date addDays(Date date, Integer days) {
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        c.add(Calendar.DAY_OF_MONTH, days);
+        return c.getTime();
+    }
+
+    /**
+     * 时间日期转换
+     *
+     * @param strDate 字符串
+     * @return 字符串yyyy-MM-dd HH:mm:ss
+     */
+    public static String strToDateLong(String strDate) {
+        Date date = new Date();
+        try {
+            date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").parse(strDate);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        String str = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date);
+        return str;
+    }
+
+    /**
+     * 时间日期定制
+     *
+     * @param date+hhmmss（Date+时分秒）
+     * @return Date
+     */
+    public static Date getDatePlusHourMinuteSecond(Date date, String hhmmss) {
+        String timeStr = new SimpleDateFormat("yyyy-MM-dd").format(date).concat(hhmmss);
+        try {
+            return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(timeStr);
+        } catch (ParseException e) {
+            log.error(e.getMessage(), e);
+            return null;
+        }
+    }
+
+    /**
+     * 获取传入时间与第二天凌晨相差秒数
+     *
+     * @param currentDate
+     * @return
+     */
+    public static Integer getRemainSecondsOneDay(Date currentDate) {
+        //使用plusDays加传入的时间加1天，将时分秒设置成0
+        LocalDateTime midnight = LocalDateTime.ofInstant(currentDate.toInstant(),
+                        ZoneId.systemDefault()).plusDays(1).withHour(0).withMinute(0)
+                .withSecond(0).withNano(0);
+        LocalDateTime currentDateTime = LocalDateTime.ofInstant(currentDate.toInstant(),
+                ZoneId.systemDefault());
+        //使用ChronoUnit.SECONDS.between方法，传入两个LocalDateTime对象即可得到相差的秒数
+        long seconds = ChronoUnit.SECONDS.between(currentDateTime, midnight);
+        return (int) seconds;
+    }
+
+    public static LocalDate strToLocalDate(String date) {
+        if (StringUtils.isBlank(date)) {
+            return null;
+        }
+        LocalDate res = null;
+        try {
+            if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDate.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2}$|^\\d{4}/\\d{2}/\\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDate.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDate.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}:\\d{3}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}:\\d{3}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDate.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss:[SSS]"));
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDate.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDate.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH"));
+            }
+        } catch (Exception ex) {
+            log.error(ex.getMessage(), ex);
+        }
+        return res;
+    }
+
+//    public static void main(String[] args) {
+//        Long aLong = strToMill("2023-09-14");
+//        Long bLong = strToMill("2023-09-14 09");
+//        Long cLong = strToMill("2023-09-14 09:52");
+//        Long dLong = strToMill("2023-09-14 09:52:20");
+//        Long eLong = strToMill("2023/09/14");
+//        Long fLong = strToMill("2023/09/14 09:52");
+//        Long gLong = strToMill("2023/09/14 09:52:20");
+//        System.out.println("1-----"+aLong);
+//        System.out.println("2-----"+bLong);
+//        System.out.println("3-----"+cLong);
+//        System.out.println("4-----"+dLong);
+//        System.out.println("5-----"+eLong);
+//        System.out.println("6-----"+fLong);
+//        System.out.println("7-----"+gLong);
+//    }
+
+    public static Long strToMill(String date) {
+        if (StringUtils.isBlank(date)) {
+            return null;
+        }
+        Long res = null;
+        try {
+            if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDateTime.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toInstant(ZoneOffset.of("+8")).toEpochMilli();
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2}$|^\\d{4}/\\d{2}/\\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                s += " 00:00:00";
+                res = LocalDateTime.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")).toInstant(ZoneOffset.of("+8")).toEpochMilli();
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDateTime.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")).toInstant(ZoneOffset.of("+8")).toEpochMilli();
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}:\\d{3}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}:\\d{3}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDateTime.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss:[SSS]")).toInstant(ZoneOffset.of("+8")).toEpochMilli();
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDateTime.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")).toInstant(ZoneOffset.of("+8")).toEpochMilli();
+            } else if (Pattern.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}$|^\\d{4}/\\d{2}/\\d{2} \\d{2}$", date)) {
+                String s = date.replaceAll("/", "-");
+                res = LocalDateTime.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH")).toInstant(ZoneOffset.of("+8")).toEpochMilli();
+            }
+        } catch (Exception ex) {
+            log.error(ex.getMessage(), ex);
+        }
+        return res;
+    }
+}

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.MarketingSyncUserMapper">
+    <select id="getSyncUserByCustNumAndAppletDateList" resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select *
+        from b_marketing_sync_${apiCode}
+        where cust_num in
+        <foreach collection="custNumSet" item="custNum" open="(" separator="," close=")">
+            '${custNum}'
+        </foreach>
+        <choose>
+            <when test="configList != null and configList.size() > 0">
+                and (applet_date, user_type) in
+                <foreach collection="configList" item="item" open="(" close=")" separator=",">
+                    (#{item.appletDate}, #{item.userType})
+                </foreach>
+            </when>
+            <otherwise>
+                and 1!=1
+            </otherwise>
+        </choose>
+        and status=1
+        and is_repeat in (1,2)
+    </select>
+
+    <select id="getSyncUserByCellAndAppletDateList" resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select *
+        from b_marketing_sync_${apiCode}
+        where cell in
+        <foreach collection="cellSet" item="cell" open="(" separator="," close=")">
+            '${cell}'
+        </foreach>
+        <choose>
+            <when test="configList != null and configList.size() > 0">
+                and (applet_date, user_type) in
+                <foreach collection="configList" item="item" open="(" close=")" separator=",">
+                    (#{item.appletDate}, #{item.userType})
+                </foreach>
+            </when>
+            <otherwise>
+                and 1!=1
+            </otherwise>
+        </choose>
+        and status=1
+        and is_repeat in (1,2)
+    </select>
+
+    <select id="getSyncUserByCellAndAppletDateListByMd5" resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select *
+        from b_marketing_sync_${apiCode}
+        where cell_md5 in
+        <foreach collection="cellSet" item="cell" open="(" separator="," close=")">
+            #{cell}
+        </foreach>
+        <choose>
+            <when test="configList != null and configList.size() > 0">
+                and (applet_date, user_type) in
+                <foreach collection="configList" item="item" open="(" close=")" separator=",">
+                    (#{item.appletDate}, #{item.userType})
+                </foreach>
+            </when>
+            <otherwise>
+                and 1!=1
+            </otherwise>
+        </choose>
+        and status=1
+        and is_repeat in (1,2)
+    </select>
+
+    <select id="getSyncUserByCellAndAppletDateListBySha" resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select *
+        from b_marketing_sync_${apiCode}
+        where cell_sha256 in
+        <foreach collection="cellSet" item="cell" open="(" separator="," close=")">
+            #{cell}
+        </foreach>
+        <choose>
+            <when test="configList != null and configList.size() > 0">
+                and (applet_date, user_type) in
+                <foreach collection="configList" item="item" open="(" close=")" separator=",">
+                    (#{item.appletDate}, #{item.userType})
+                </foreach>
+            </when>
+            <otherwise>
+                and 1!=1
+            </otherwise>
+        </choose>
+        and status=1
+        and is_repeat in (1,2)
+    </select>   
+
+    <select id="getSyncUserByCustNumAndTaskIdsList" resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select *
+        from b_marketing_sync_${apiCode}
+        where cust_num in
+        <foreach collection="custNumSet" item="custNum" open="(" separator="," close=")">
+            '${custNum}'
+        </foreach>
+        <choose>
+            <when test="configList != null and configList.size() > 0">
+                and (cus_batch, user_type, applet_date) in
+                <foreach collection="configList" item="item" open="(" close=")" separator=",">
+                    (#{item.taskId,jdbcType=VARCHAR}, #{item.userType,jdbcType=VARCHAR}, #{item.appletDate,jdbcType=VARCHAR})
+                </foreach>
+            </when>
+            <otherwise>
+                and 1!=1
+
+            </otherwise>
+        </choose>
+        and status=1
+        and is_repeat in (1,2)
+    </select>
+
+    <update id="updateSyncUserCaseEffective">
+        update b_marketing_sync_${apiCode} set status = 2 , fail_type = CONCAT_WS(',',fail_type,'数据失效剔除') where status =
+        1 and cust_num in
+        <foreach collection="uIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="getCellLatestByCustNum" resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select b.*
+        from
+        (select cust_num,max(applet_time) as applet_time
+        from b_marketing_sync_${apiCode}
+        where cust_num in
+        <foreach collection="custNumSet" item="custNum" open="(" separator="," close=")">
+            #{custNum}
+        </foreach>
+        and status=1
+        and is_repeat in (1,2)
+        group by cust_num
+        ) as a
+        left join b_marketing_sync_${apiCode} b on a.cust_num = b.cust_num and a.applet_time = b.applet_time
+    </select>
+    <select id="getCellLatestByCell"
+            resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select b.*
+        from
+        (select cust_num,max(applet_time) as applet_time
+        from b_marketing_sync_${apiCode}
+        where cell in
+        <foreach collection="cellSet" item="cell" open="(" separator="," close=")">
+            #{cell}
+        </foreach>
+        and status=1
+        and is_repeat in (1,2)
+        group by cust_num
+        ) as a
+        left join b_marketing_sync_${apiCode} b on a.cust_num = b.cust_num and a.applet_time = b.applet_time
+    </select>
+
+    <select id="getCellLatestByCellMd5"
+            resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select b.*
+        from
+        (select cust_num,max(applet_time) as applet_time
+        from b_marketing_sync_${apiCode}
+        where cell_md5 in
+        <foreach collection="cellMd5Set" item="cell" open="(" separator="," close=")">
+            #{cell}
+        </foreach>
+        and status=1
+        and is_repeat in (1,2)
+        group by cust_num
+        ) as a
+        left join b_marketing_sync_${apiCode} b on a.cust_num = b.cust_num and a.applet_time = b.applet_time
+    </select>
+
+    <select id="getCellLatestByCellSha"
+            resultType="com.br.marketing.domain.marketingsyncuser.model.entity.MarketingSyncUserEntity">
+        select b.*
+        from
+        (select cust_num,max(applet_time) as applet_time
+        from b_marketing_sync_${apiCode}
+        where cell_sha256 in
+        <foreach collection="cellShaSet" item="cell" open="(" separator="," close=")">
+            #{cell}
+        </foreach>
+        and status=1
+        and is_repeat in (1,2)
+        group by cust_num
+        ) as a
+        left join b_marketing_sync_${apiCode} b on a.cust_num = b.cust_num and a.applet_time = b.applet_time
+    </select>
+
+
+</mapper>

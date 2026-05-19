@@ -1,0 +1,324 @@
+package com.br.marketing.infrastructure.db.po;
+
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+/**
+ * <p>
+ * 执行记录主表
+ * </p>
+ *
+ * @author WJM
+ * @since 2024-04-03
+ */
+@TableName("b_customer_info_push_main")
+public class CustomerInfoPushMainPO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    /**
+     * 商户编号
+     */
+    private String mApiCode;
+
+    /**
+     * 模型名称
+     */
+    private String mModel;
+
+    /**
+     * 模型版本
+     */
+    private String mModelVersion;
+
+    /**
+     * 推送数量最小值
+     */
+    private Integer mNumMin;
+
+    /**
+     * 推送数量最大值
+     */
+    private Integer mNumMax;
+
+    /**
+     * 分值最小数量
+     */
+    private Integer mScoreMin;
+
+    /**
+     * 分值最大数量
+     */
+    private Integer mScoreMax;
+
+    /**
+     * 计划推送数量
+     */
+    private Integer mPlanNum;
+
+    /**
+     * 实际推送数量
+     */
+    private Integer mRealyNum;
+
+    /**
+     * 客户批次号冗余字段
+     */
+    private String mCusBatchNumberList;
+
+    /**
+     * 执行状态 1-执行中;2-待确认;3-推送失败;4-确认成功;5-确认失败
+     */
+    private Integer mStatus;
+
+    /**
+     * 逻辑删除 1-有效；9-无效
+     */
+    private Integer isDel;
+
+    /**
+     * 入库时间，推送时间
+     */
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+
+    /**
+     * 更新记录时间
+     */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+
+    /**
+     * 执行结束时间
+     */
+    private LocalDateTime finishTime;
+
+    /**
+     * 查询条件
+     */
+    private String mRuleCondition;
+
+    /**
+     * 查询条件前台展示
+     */
+    private String mRuleConditionShow;
+
+    /**
+     * 百分比
+     */
+    private BigDecimal mPercentage;
+
+    /**
+     * 操作人id
+     */
+    private String optUserId;
+
+    /**
+     * 操作人姓名
+     */
+    private String optUserName;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getmApiCode() {
+        return mApiCode;
+    }
+
+    public void setmApiCode(String mApiCode) {
+        this.mApiCode = mApiCode;
+    }
+
+    public String getmModel() {
+        return mModel;
+    }
+
+    public void setmModel(String mModel) {
+        this.mModel = mModel;
+    }
+
+    public String getmModelVersion() {
+        return mModelVersion;
+    }
+
+    public void setmModelVersion(String mModelVersion) {
+        this.mModelVersion = mModelVersion;
+    }
+
+    public Integer getmNumMin() {
+        return mNumMin;
+    }
+
+    public void setmNumMin(Integer mNumMin) {
+        this.mNumMin = mNumMin;
+    }
+
+    public Integer getmNumMax() {
+        return mNumMax;
+    }
+
+    public void setmNumMax(Integer mNumMax) {
+        this.mNumMax = mNumMax;
+    }
+
+    public Integer getmScoreMin() {
+        return mScoreMin;
+    }
+
+    public void setmScoreMin(Integer mScoreMin) {
+        this.mScoreMin = mScoreMin;
+    }
+
+    public Integer getmScoreMax() {
+        return mScoreMax;
+    }
+
+    public void setmScoreMax(Integer mScoreMax) {
+        this.mScoreMax = mScoreMax;
+    }
+
+    public Integer getmPlanNum() {
+        return mPlanNum;
+    }
+
+    public void setmPlanNum(Integer mPlanNum) {
+        this.mPlanNum = mPlanNum;
+    }
+
+    public Integer getmRealyNum() {
+        return mRealyNum;
+    }
+
+    public void setmRealyNum(Integer mRealyNum) {
+        this.mRealyNum = mRealyNum;
+    }
+
+    public String getmCusBatchNumberList() {
+        return mCusBatchNumberList;
+    }
+
+    public void setmCusBatchNumberList(String mCusBatchNumberList) {
+        this.mCusBatchNumberList = mCusBatchNumberList;
+    }
+
+    public Integer getmStatus() {
+        return mStatus;
+    }
+
+    public void setmStatus(Integer mStatus) {
+        this.mStatus = mStatus;
+    }
+
+    public Integer getIsDel() {
+        return isDel;
+    }
+
+    public void setIsDel(Integer isDel) {
+        this.isDel = isDel;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+
+    public LocalDateTime getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(LocalDateTime updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    public LocalDateTime getFinishTime() {
+        return finishTime;
+    }
+
+    public void setFinishTime(LocalDateTime finishTime) {
+        this.finishTime = finishTime;
+    }
+
+    public String getmRuleCondition() {
+        return mRuleCondition;
+    }
+
+    public void setmRuleCondition(String mRuleCondition) {
+        this.mRuleCondition = mRuleCondition;
+    }
+
+    public String getmRuleConditionShow() {
+        return mRuleConditionShow;
+    }
+
+    public void setmRuleConditionShow(String mRuleConditionShow) {
+        this.mRuleConditionShow = mRuleConditionShow;
+    }
+
+    public BigDecimal getmPercentage() {
+        return mPercentage;
+    }
+
+    public void setmPercentage(BigDecimal mPercentage) {
+        this.mPercentage = mPercentage;
+    }
+
+    public String getOptUserId() {
+        return optUserId;
+    }
+
+    public void setOptUserId(String optUserId) {
+        this.optUserId = optUserId;
+    }
+
+    public String getOptUserName() {
+        return optUserName;
+    }
+
+    public void setOptUserName(String optUserName) {
+        this.optUserName = optUserName;
+    }
+
+    @Override
+    public String toString() {
+        return "CustomerInfoPushMainPO{" +
+        "id = " + id +
+        ", mApiCode = " + mApiCode +
+        ", mModel = " + mModel +
+        ", mModelVersion = " + mModelVersion +
+        ", mNumMin = " + mNumMin +
+        ", mNumMax = " + mNumMax +
+        ", mScoreMin = " + mScoreMin +
+        ", mScoreMax = " + mScoreMax +
+        ", mPlanNum = " + mPlanNum +
+        ", mRealyNum = " + mRealyNum +
+        ", mCusBatchNumberList = " + mCusBatchNumberList +
+        ", mStatus = " + mStatus +
+        ", isDel = " + isDel +
+        ", createTime = " + createTime +
+        ", updateTime = " + updateTime +
+        ", finishTime = " + finishTime +
+        ", mRuleCondition = " + mRuleCondition +
+        ", mRuleConditionShow = " + mRuleConditionShow +
+        ", mPercentage = " + mPercentage +
+        ", optUserId = " + optUserId +
+        ", optUserName = " + optUserName +
+        "}";
+    }
+}

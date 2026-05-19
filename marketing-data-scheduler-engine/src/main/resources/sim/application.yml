@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: data-scheduler-engine
+  profiles:
+    active: sim,framework-sim
+  mail:
+    host: mail.brgroup.com
+    port: 25
+    username: marketing-br@brgroup.com
+    password: 1S9D9ocaNwk#
+    default-encoding: UTF-8
+server:
+  port: 18999
+  max-http-post-size: 209715200

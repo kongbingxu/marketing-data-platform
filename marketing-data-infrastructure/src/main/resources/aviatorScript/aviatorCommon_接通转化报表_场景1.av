@@ -1,0 +1,77 @@
+use java.util.*;
+use java.math.BigDecimal;
+use cn.hutool.core.util.NumberUtil;
+use java.math.RoundingMode;
+use org.springframework.util.CollectionUtils;
+
+##最终结果集
+let list = seq.list();
+println("开始脚本：: " + dataResultCollectList);
+
+##进件穿透率，进件人数/数据量
+##批核通过率，批核人数/进件人数
+##批核穿透率，批核人数/数据量
+
+##数据量
+let dataVolumeCollectList = seq.list();
+for i in range(0, 4) {
+    seq.add(dataVolumeCollectList, dataResultCollectList[i]);
+}
+##进件人数
+let applyCollectList = seq.list();
+for i in range(12, 16) {
+    seq.add(applyCollectList, dataResultCollectList[i]);
+}
+##批核人数
+let creditCollectList = seq.list();
+for i in range(16, 20) {
+    seq.add(creditCollectList, dataResultCollectList[i]);
+}
+
+##进件穿透率，进件人数/数据量
+let applyPenetrationRateList = seq.list();
+for i in range(0, 4) {
+    let dataVolume = dataVolumeCollectList[i][0]['dataVolume'];
+    if(dataVolume>0){
+        let applyCount = applyCollectList[i][0]['applyCount'];
+        let applyPenetrationRate = NumberUtil.div(applyCount, dataVolume, 6, RoundingMode.FLOOR);
+        seq.add(applyPenetrationRateList, applyPenetrationRate);
+    } else {
+        seq.add(applyPenetrationRateList, 0);
+    }
+}
+
+
+##批核通过率，批核人数/进件人数
+let creditRateList = seq.list();
+for i in range(0, 4) {
+    let applyCount = applyCollectList[i][0]['applyCount'];
+    if(applyCount>0){
+        let creditCount = creditCollectList[i][0]['creditCount'];
+        let creditRate = NumberUtil.div(creditCount, applyCount, 6, RoundingMode.FLOOR);
+        seq.add(creditRateList, creditRate);
+    } else {
+        seq.add(creditRateList, 0);
+    }
+}
+
+##批核穿透率，批核人数/数据量
+let creditPenetrationRateList = seq.list();
+for i in range(0, 4) {
+    let dataVolume = dataVolumeCollectList[i][0]['dataVolume'];
+    if(dataVolume>0){
+        let creditCount = creditCollectList[i][0]['creditCount'];
+        let creditPenetrationRate = NumberUtil.div(creditCount, dataVolume, 6, RoundingMode.FLOOR);
+        seq.add(creditPenetrationRateList, creditPenetrationRate);
+    } else {
+        seq.add(creditPenetrationRateList, 0);
+    }
+}
+
+let resMap = seq.map();
+seq.add(resMap, "applyPenetrationRateList", applyPenetrationRateList);
+seq.add(resMap, "creditRateList", creditRateList);
+seq.add(resMap, "creditPenetrationRateList", creditPenetrationRateList);
+
+println("resMap: "+resMap);
+return resMap;

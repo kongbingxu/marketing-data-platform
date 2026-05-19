@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: data-scheduler-engine
+  profiles:
+    active: test,framework-test
+server:
+  port: 18999
+  max-http-post-size: 209715200

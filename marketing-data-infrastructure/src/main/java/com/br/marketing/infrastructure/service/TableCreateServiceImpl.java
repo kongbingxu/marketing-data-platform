@@ -1,0 +1,108 @@
+package com.br.marketing.infrastructure.service;
+
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.br.marketing.infrastructure.db.mapper.MarketingCustomerMapper;
+import com.br.marketing.infrastructure.db.mapper.MarketingUserMapper;
+import com.br.marketing.infrastructure.db.po.MarketingCustomerPO;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
+import java.util.HashSet;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Service
+public class TableCreateServiceImpl {
+    private static HashSet tableNameSet;
+
+    private static ConcurrentHashMap<String,String> _tcidHashMap;
+
+    private static ConcurrentHashMap<String,String> _cidHashMap;
+
+    final static String marketingPreUserTable = "b_marketing_sync_";
+
+    final static String marketingUserTable = "b_marketing_user_";
+
+    final static String marketingTransferUserTable = "b_marketing_transfer_sync_";
+
+    @PostConstruct
+    void init(){
+        tableNameSet = new HashSet<String>();
+        _tcidHashMap = new ConcurrentHashMap<>();
+        _cidHashMap = new ConcurrentHashMap<>();
+    }
+
+    @Resource
+    MarketingUserMapper marketingUserMapper;
+
+    @Resource
+    MarketingCustomerMapper marketingCustomerMapper;
+
+    /**
+     * 根据apiCode查询tcid
+     * @param apiCode
+     * @return
+     */
+    public String getTcId(String apiCode) {
+        if(_tcidHashMap.containsKey(apiCode)){
+            return _tcidHashMap.get(apiCode);
+        }
+        LambdaQueryWrapper<MarketingCustomerPO> wrapper = new LambdaQueryWrapper();
+        wrapper.eq(MarketingCustomerPO::getApiCode, apiCode)
+                .eq(MarketingCustomerPO::getStatus, Byte.valueOf("1"));
+        List<MarketingCustomerPO> marketingCustomers = marketingCustomerMapper.selectList(wrapper);
+        if (marketingCustomers.size() == 0) {
+            return null;
+        }
+        String s1 = marketingCustomers.get(0).getCid().replaceFirst("-", "");
+        _tcidHashMap.put(apiCode,s1);
+        return s1;
+    }
+
+    /**
+     * 根据apiCode查询cid
+     *
+     * @author Guo Zeqiang
+     * @dateTime 2022/2/16 17:42
+     */
+    public String getCId(String apiCode) {
+        if(_cidHashMap.containsKey(apiCode)){
+            return _cidHashMap.get(apiCode);
+        }
+        LambdaQueryWrapper<MarketingCustomerPO> lambdaQueryWrapper = new LambdaQueryWrapper();
+        lambdaQueryWrapper.eq(MarketingCustomerPO::getApiCode, apiCode)
+                .eq(MarketingCustomerPO::getStatus, Byte.valueOf("1"));
+        List<MarketingCustomerPO> marketingCustomers = marketingCustomerMapper.selectList(lambdaQueryWrapper);
+        if (marketingCustomers.size() == 0) {
+            return null;
+        }
+        _cidHashMap.put(apiCode, marketingCustomers.get(0).getCid());
+        return marketingCustomers.get(0).getCid();
+    }
+
+    public void createMarketingSyncUserTable(String apiCode) {
+        String tableName = marketingPreUserTable.concat(apiCode);
+        if (!tableNameSet.contains(tableName)) {
+            marketingUserMapper.createMarketingPreUserTable(tableName);
+            tableNameSet.add(tableName);
+        }
+    }
+
+    public void createMarketingTransferUserTable(String cid){
+        String tableName = marketingTransferUserTable.concat(cid);
+        if(!tableNameSet.contains(tableName)){
+            marketingUserMapper.createMarketingTransferUserTable(tableName);
+            tableNameSet.add(tableName);
+        }
+    }
+
+    public void createMarketingUserTable(String apiCode){
+        String tableName = marketingUserTable.concat(apiCode);
+        if(!tableNameSet.contains(tableName)){
+            marketingUserMapper.createUserTable(tableName);
+            tableNameSet.add(tableName);
+        }
+    }
+}

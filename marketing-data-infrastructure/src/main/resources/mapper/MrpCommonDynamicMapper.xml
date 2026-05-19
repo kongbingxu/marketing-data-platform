@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.MrpCommonDynamicMapper">
+    <select id="queryBySqlContent" resultType="Map">
+        ${sqlContent}
+    </select>
+
+    <select id="queryExtremeIdBySqlContent" resultType="Map">
+        ${sqlContent}
+    </select>
+
+    <select id="queryStartDateEndDate" resultType="com.br.marketing.infrastructure.db.po.MarketingDataValidConfigPO">
+        select MIN(valid_start_date) as validStartDate, MAX(valid_end_date) as validEndDate
+        from b_marketing_data_valid_config
+        where api_code = '${apiCode}'
+        <!--  is_del 1-有效；9-无效     -->
+        and is_del = 1
+        <!--  valid_type 1-有效期范围配置；2-有效期T+N配置；3-有效期T+N配置与场景（userType）     -->
+        and valid_type = 1
+        <if test="userTypeSet != null and userTypeSet.size() > 0">
+            and user_type in
+            <foreach collection="userTypeSet" item="userType" separator="," open="(" close=")">
+                '${userType}'
+            </foreach>
+        </if>
+        and <![CDATA[ valid_start_date <= '${dateStr}' ]]>
+        and <![CDATA[ valid_end_date >= '${dateStr}']]>;
+    </select>
+
+    <select id="queryByPageAndIndexId" resultType="Map">
+        ${sqlContent}
+        <if test="indexId != null and indexId != ''">
+            and <![CDATA[ a.id > #{indexId} ]]>
+        </if>
+        order by a.id asc limit #{pageSize}
+    </select>
+
+    <select id="queryByBeginIdAndEndId" resultType="Map">
+        ${sqlContent}
+        <![CDATA[ and id >= #{beginId} and id < #{endId} ]]>
+    </select>
+
+    <select id="heliosQueryByPageAndIndexId" resultType="Map">
+        ${sqlContent}
+        <if test="indexId != null and indexId != ''">
+            and <![CDATA[ a.info_id > #{indexId} ]]>
+        </if>
+        order by a.info_id asc limit #{pageSize}
+    </select>
+
+    <select id="marketingLinkQueryByPageAndIndexId" resultType="Map">
+        ${sqlContent}
+        <if test="indexId != null and indexId != ''">
+            and <![CDATA[ a.id > #{indexId} ]]>
+        </if>
+        order by a.id asc limit #{pageSize}
+    </select>
+
+    <select id="marketingLinkDataByPageAndIndexId" resultType="Map">
+        ${sqlContent}
+        order by a.id asc
+    </select>
+
+    <select id="queryApiCodeByLinkRuleCode" resultType="java.lang.String">
+        select api_code
+        from b_short_link_transfer_rule
+        where link_rule_code = #{linkRuleCode}
+        and is_delete = 0
+        limit 1
+    </select>
+
+    <select id="queryCloudAI" resultType="String">
+        ${sqlContent}
+    </select>
+
+    <insert id="insertBySqlContent">
+        ${sqlContent}
+    </insert>
+
+    <update id="updateBySqlContent">
+        ${sqlContent}
+    </update>
+
+
+
+    <select id="queryBySqlContentMktBi" resultType="Map">
+        ${sqlContent}
+    </select>
+
+    <insert id="insertBySqlContentMktBi">
+        ${sqlContent}
+    </insert>
+</mapper>

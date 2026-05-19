@@ -1,0 +1,65 @@
+use java.util.*;
+use java.math.BigDecimal;
+use cn.hutool.core.util.NumberUtil;
+use java.math.RoundingMode;
+use org.springframework.util.CollectionUtils;
+use com.br.marketing.common.util.StringUtils;
+use cn.hutool.core.bean.BeanUtil;
+use com.alibaba.fastjson.JSONObject;
+
+println("script start: " + transferPeriodList);
+
+let transferAssembleList = seq.list();
+for transfer in transferPeriodList {
+    println("transfer: " + transfer);
+    let transferMap = seq.map();
+    BeanUtil.beanToMap(transfer, transferMap, false, false);
+    println("transferMap: " + transferMap);
+    let reserveField1 = transferMap.reserveField1;
+    println("reserveField1: " + reserveField1);
+    if (reserveField1==nil) {
+        println("reserveField1 is null");
+        continue;
+    }
+    let reserveField1Map = JSONObject.parseObject(reserveField1);
+    if('1'==reserveField1Map["F"]){
+        println("F: " + reserveField1);
+        seq.add(transferMap, "inversionStatus", "0");
+        seq.add(transferAssembleList, transferMap);
+        println("transferAssembleList: " + transferAssembleList);
+        continue;
+    }
+    if('1'==reserveField1Map["B"] && (transferMap.userType=='0' || transferMap.userType=='1' || transferMap.userType=='3' || transferMap.userType=='7' || transferMap.userType=='9')){
+        println("B: " + reserveField1);
+        seq.add(transferMap, "inversionStatus", "0");
+        seq.add(transferAssembleList, transferMap);
+        println("transferAssembleList: " + transferAssembleList);
+        continue;
+    }
+    if('1'==reserveField1Map["C"] && (transferMap.userType=='0' || transferMap.userType=='1' || transferMap.userType=='3' || transferMap.userType=='7' || transferMap.userType=='9')){
+        println("C: " + reserveField1);
+        seq.add(transferMap, "inversionStatus", "0");
+        seq.add(transferAssembleList, transferMap);
+        println("transferAssembleList: " + transferAssembleList);
+        continue;
+    }
+    if('1'==reserveField1Map["C"] && '0'==reserveField1Map["D"] && transferMap.userType=='20'){
+        println("C, D: " + reserveField1);
+        seq.add(transferMap, "inversionStatus", "0");
+        seq.add(transferAssembleList, transferMap);
+        println("transferAssembleList: " + transferAssembleList);
+        continue;
+    }
+    if('1'==reserveField1Map["H"]){
+        println("H: " + reserveField1);
+        seq.add(transferMap, "inversionStatus", "2");
+        seq.add(transferAssembleList, transferMap);
+        println("transferAssembleList: " + transferAssembleList);
+        continue;
+    }
+}
+
+let resMap = seq.map();
+seq.add(resMap, "transferAssembleList", transferAssembleList);
+println("resMap: "+resMap);
+return resMap;

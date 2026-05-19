@@ -1,0 +1,155 @@
+spring:
+  datasource:
+    dynamic:
+      primary: marketing_tikv #设置默认的数据源或者数据源组,默认值即为master
+      strict: false #严格匹配数据源,默认false. true未匹配到指定数据源时抛异常,false使用默认数据源
+      datasource:
+        marketing_tikv:
+          url: jdbc:mysql://tidb-pre.brapp.com:4000/marketing?useUnicode=true&characterEncoding=UTF-8
+          username: ENC(mysql-pre-ai-marketing-user)
+          password: ENC(mysql-pre-ai-marketing-password)
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          hikari:
+            minimum-idle: 10 # 最小空闲连接
+            maximum-pool-size: 80 # 最大连接
+            connection-timeout: 30000 # 从连接池获取连接的超时时间
+            idle-timeout: 300000 # 连接空闲时间
+            keepalive-time: 100000 # 空闲连接的探活频率 小于max-lefetime
+            max-lifetime: 600000 # 连接在连接池中的生命周期时间
+            connection-test-query: select 1 # 每次获取连接时都会校验连接的可用性
+        marketing_tiflash:
+          url: jdbc:mysql://tidb-pre.brapp.com:4000/marketing?useUnicode=true&characterEncoding=UTF-8
+          username: ENC(mysql-pre-ai-marketing-user)
+          password: ENC(mysql-pre-ai-marketing-password)
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          hikari:
+            minimum-idle: 5
+            maximum-pool-size: 20
+            connection-timeout: 30000
+            idle-timeout: 300000
+            keepalive-time: 100000
+            max-lifetime: 600000
+            connection-test-query: select 1
+        marketing_log:
+          url: jdbc:mysql://tidb-pre.brapp.com:4000/marketing_log?useUnicode=true&characterEncoding=UTF-8
+          username: ENC(mysql-pre-ai-marketing-log-user)
+          password: ENC(mysql-pre-ai-marketing-log-password)
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          hikari:
+            minimum-idle: 10 # 最小空闲连接
+            maximum-pool-size: 80 # 最大连接
+            connection-timeout: 30000 # 从连接池获取连接的超时时间
+            idle-timeout: 300000 # 连接空闲时间
+            keepalive-time: 100000 # 空闲连接的探活频率 小于max-lefetime
+            max-lifetime: 600000 # 连接在连接池中的生命周期时间
+            connection-test-query: select 1 # 每次获取连接时都会校验连接的可用性
+        marketing_bi:
+          url: jdbc:mysql://tidb-pre.brapp.com:9030/marketing
+          username: ENC(mysql-pre-ai-marketing-user)
+          password: ENC(mysql-pre-ai-marketing-password)
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          hikari:
+            minimum-idle: 5
+            maximum-pool-size: 20
+            connection-timeout: 30000
+            idle-timeout: 300000
+            keepalive-time: 100000
+            max-lifetime: 600000
+            connection-test-query: select 1
+        helios:
+          url: jdbc:mysql://tidb-pre.brapp.com:4000/helios?tinyInt1isBit=false&zeroDateTimeBehavior=convertToNull&useUnicode=true&characterEncoding=utf8&rewriteBatchedStatements=true&allowMultiQueries=true&useSSL=false&serverTimezone=GMT%2B8&autoReconnct=true&autoReconnectForPools=true
+          username: ENC(mysql-pre-pd-robot-user)
+          password: ENC(mysql-pre-pd-robot-password)
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          hikari:
+            minimum-idle: 5
+            maximum-pool-size: 20
+            connection-timeout: 30000
+            idle-timeout: 300000
+            keepalive-time: 100000
+            max-lifetime: 600000
+            connection-test-query: select 1
+        marketing_link:
+          url: jdbc:mysql://tidb-pre.brapp.com:4000/marketing_link?useUnicode=true&characterEncoding=UTF-8
+          username: ENC(mysql-pre-ai-marketing-link-user)
+          password: ENC(mysql-pre-ai-marketing-link-password)
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          hikari:
+            minimum-idle: 10 # 最小空闲连接
+            maximum-pool-size: 80 # 最大连接
+            connection-timeout: 30000 # 从连接池获取连接的超时时间
+            idle-timeout: 300000 # 连接空闲时间
+            keepalive-time: 100000 # 空闲连接的探活频率 小于max-lefetime
+            max-lifetime: 600000 # 连接在连接池中的生命周期时间
+            connection-test-query: select 1 # 每次获取连接时都会校验连接的可用性
+  rabbitmq:
+    zw:
+      addresses: delivery-rabbitmq-cluster-01.brapp.com:5672
+      username: strategy_distribute
+      password: strategy_distribute
+      publisher-confirms: true
+      publisher-returns: true
+      virtual-host: marketing-flow
+    yz:
+      addresses: delivery-rabbitmq-cluster-01.brapp.com:5672
+      username: strategy_distribute
+      password: strategy_distribute
+      publisher-confirms: true
+      publisher-returns: true
+      virtual-host: marketing-flow
+    listener:
+      retry:
+        enabled: true
+        max-attempts: 5
+        initial-interval: 3000
+      acknowledge-mode: manual
+      default-requeue-rejected: false
+      auto-startup: true
+    web:
+      interceptors.enabled: true
+    sql.source: prod
+  mail:
+    host: mail.brgroup.com
+    port: 25
+    username: marketing-br@brgroup.com
+    password: 1S9D9ocaNwk#
+    default-encoding: UTF-8
+cluster:
+  flag: ${CONF_CLUSTER}
+
+grpc:
+  encode:
+    appName: loan-warning
+    appKey: f15a1421ac95a284683688af14688b72
+
+otherConfig:
+  proxy:
+    proxy_host: squid-proxy-pre.brapp.com
+    proxy_port: 3128
+    proxy_username: spmarketing
+    proxy_password: ek1EIgo9
+    proxy_host_zw: 10.100.123.221
+    isProxy: true
+
+api:
+  intelligentCustomerService:
+    baseUrl: http://k8s.brapp.com/compass-api/api/helios-app-api
+    pushUserUrl: ${api.intelligentCustomerService.baseUrl}/third/process/data  #推送智能客服接口
+  dass:
+    baseUrl: http://testdaas.huiyunai.com
+    postHermesUserData: ${api.dass.baseUrl}/csos-daas/call/postHermesUserData
+    postBlackList: ${api.dass.baseUrl}/csos-daas/call/postBlackList # 黑名单数据推送
+    postRealTimeUserData: ${api.dass.baseUrl}/csos-daas/call/postRealTimeUserData # 实时单条用户名单数据推送
+    postTransferData: ${api.dass.baseUrl}/csos-daas/call/postDealData # 转化数据推送
+    aesKey: ovksl39fcl13m9dF
+    SecretKey: MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAJ4W9Hw1Kb6g0RevKSeKqriBCup3x8V2G2J63imkypbtPV+RJjq4eCqcd7s2FI/9eTSMw17675Ey9MkKndIckvpxT1iCtUnuRbg1ICtZ127t65GhOPchBzWHoC+rG56Rw4NhpsvpIGC1y4EUx26TyNop7HRekKwosAnnl6QDWBEdAgMBAAECgYAkX7W7CmRjdw8E+wlmDrK/JvnC/vJZDZa5bvnE7SSr20Qew//ezOjhLQUjbwsGIlUL8UNWjDgo2WeXBjlPycFLP8YN/+gUPR/bfftUY4cTnWzAAKKyUJBeyt3SqaeYcUhW3aUCUlaVAb8ZdyIu4WlHYHhlkSoXrDRvnqlJmyj8wQJBAMzApuvsJDZIX6qvMGR6YTvqPIsl47+qIlk7iTUfwbjGz5zlFtu4IRd+ZVdHlncg5arrl+lOw33rkHhxtnV8jO0CQQDFqGsIPk4Nnwsx9XtCCrYePvgydzEAT1nr4gBUkXbvavMyJKsQWI5AXUAInNuqxRvNfjh3GMaWstIsMQJyDj7xAkEAglL1bCEIA40ZZ1jO4oWKskorcx4Q0oQGDOn6MVgfQ+83YlPmsr+GQJ/w/RbRzM2hoaMHNDcv80wmzqMCUdGPGQJAKIHuhX73UhVRHwj3HL7DOgmfpgAFW9HnVM85UBuLq19YveMD59KuPISf1eQHpMTGgOOoQMgkEshNCF9259cBkQJBAKIlpXnTHvv2M96B7w7T1RYVvjke4LLpCbAVd8fBciOdFLmMh0+FThxGWijgfow1XYaPrU0DlfLpkfLrgk3LWUQ=
+    isProxy: 1
+    ibuBaseUrl: http://39.98.232.175:8801
+    batchHermesUserData: ${api.dass.ibuBaseUrl}/ibu-daas/api/batchHermesUserData
+    ibuAk: d87a6e0ab4dc2903
+    ibuSk: fbd1478a51d88954
+  robotAiApiService:
+    baseUrl: http://k8s.brapp.com/compass-api/api/robotai-api-service
+    robotOutboundUrl: ${api.robotAiApiService.baseUrl}/api/robotOutbound  #转化推送智能客服
+  customerService:
+    apiCode: 4000296

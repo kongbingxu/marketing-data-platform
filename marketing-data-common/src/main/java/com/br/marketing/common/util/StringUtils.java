@@ -1,0 +1,202 @@
+package com.br.marketing.common.util;
+
+import org.apache.commons.codec.digest.DigestUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 字符串工具类
+ * Created by jack on 2016/12/4.
+ */
+public class StringUtils {
+
+    public static boolean isEmpty(Object obj) {
+        return (obj == null || obj.toString().length() == 0);
+    }
+
+    public static boolean isNotEmpty(Object obj) {
+        return !isEmpty(obj);
+    }
+
+    public static boolean isNull(Object obj) {
+        return (obj == null);
+    }
+
+    public static boolean isNotNull(Object obj) {
+        return !isNull(obj);
+    }
+
+    public static long time() {
+        return System.currentTimeMillis();
+    }
+
+    /**
+     * md5
+     *
+     * @param value
+     * @return
+     */
+    public static String md5(String value) {
+        if (StringUtils.isEmpty(value)) {
+            return null;
+        }
+        String md5 = DigestUtils.md5Hex(value);
+        return md5;
+    }
+
+    public static String defaultString(Object str, String defaultStr) {
+        if (StringUtils.isEmpty(str)) {
+            return defaultStr;
+        }
+        return String.valueOf(str);
+    }
+
+    public static boolean isNotBlank(String str) {
+        boolean blank = !isBlank(str);
+        if (blank && str.equalsIgnoreCase("null")) {
+            blank = false;
+        }
+        return blank;
+    }
+
+    public static boolean isBlank(String str) {
+        int strLen;
+        if (str == null || (strLen = str.length()) == 0) {
+            return true;
+        }
+        for (int i = 0; i < strLen; i++) {
+            if ((Character.isWhitespace(str.charAt(i)) == false)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean contains(String str, String searchStr) {
+        if (str == null || searchStr == null) {
+            return false;
+        }
+        return str.indexOf(searchStr) >= 0;
+    }
+
+    public static String[] split(String str, String separatorChars) {
+        return splitWorker(str, separatorChars, -1, false);
+    }
+
+    private static String[] splitWorker(String str, String separatorChars, int max, boolean preserveAllTokens) {
+        // Performance tuned for 2.0 (JDK1.4)
+        // Direct code is quicker than StringTokenizer.
+        // Also, StringTokenizer uses isSpace() not isWhitespace()
+
+        if (str == null) {
+            return new String[0];
+        }
+        int len = str.length();
+        if (len == 0) {
+            return new String[0];
+        }
+        List list = new ArrayList();
+        int sizePlus1 = 1;
+        int i = 0, start = 0;
+        boolean match = false;
+        boolean lastMatch = false;
+        if (separatorChars == null) {
+            // Null separator means use whitespace
+            while (i < len) {
+                if (Character.isWhitespace(str.charAt(i))) {
+                    if (match || preserveAllTokens) {
+                        lastMatch = true;
+                        if (sizePlus1++ == max) {
+                            i = len;
+                            lastMatch = false;
+                        }
+                        list.add(str.substring(start, i));
+                        match = false;
+                    }
+                    start = ++i;
+                    continue;
+                }
+                lastMatch = false;
+                match = true;
+                i++;
+            }
+        } else if (separatorChars.length() == 1) {
+            // Optimise 1 character case
+            char sep = separatorChars.charAt(0);
+            while (i < len) {
+                if (str.charAt(i) == sep) {
+                    if (match || preserveAllTokens) {
+                        lastMatch = true;
+                        if (sizePlus1++ == max) {
+                            i = len;
+                            lastMatch = false;
+                        }
+                        list.add(str.substring(start, i));
+                        match = false;
+                    }
+                    start = ++i;
+                    continue;
+                }
+                lastMatch = false;
+                match = true;
+                i++;
+            }
+        } else {
+            // standard case
+            while (i < len) {
+                if (separatorChars.indexOf(str.charAt(i)) >= 0) {
+                    if (match || preserveAllTokens) {
+                        lastMatch = true;
+                        if (sizePlus1++ == max) {
+                            i = len;
+                            lastMatch = false;
+                        }
+                        list.add(str.substring(start, i));
+                        match = false;
+                    }
+                    start = ++i;
+                    continue;
+                }
+                lastMatch = false;
+                match = true;
+                i++;
+            }
+        }
+        if (match || (preserveAllTokens && lastMatch)) {
+            list.add(str.substring(start, i));
+        }
+        String[] strArray = new String[list.size()];
+        return (String[]) list.toArray(strArray);
+    }
+
+    private static Pattern humpPattern = Pattern.compile("[A-Z]");
+
+    public static String humpToLine2(String str) {
+        Matcher matcher = humpPattern.matcher(str);
+        StringBuffer sb = new StringBuffer();
+        while (matcher.find()) {
+            matcher.appendReplacement(sb, "_" + matcher.group(0).toLowerCase());
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
+    }
+
+    public static String getGenderByIdCard(String IdCard) {
+
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(IdCard)) {
+            int gender;
+            int idCardLen = 18;
+            int length = IdCard.length();
+            if (length == idCardLen) {
+                gender = Integer.parseInt(IdCard.substring(16, 17));
+            } else {
+                gender = Integer.parseInt(IdCard.substring(length - 1, length));
+            }
+            return (gender % 2 == 0) ? "女" : "男";
+        }
+        return null;
+    }
+}

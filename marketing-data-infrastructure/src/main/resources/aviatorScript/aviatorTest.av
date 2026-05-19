@@ -1,0 +1,19 @@
+use java.util.*;
+use java.math.BigDecimal;
+use cn.hutool.core.util.NumberUtil;
+use java.math.RoundingMode;
+use org.springframework.util.CollectionUtils;
+
+##收入, 放款成功金额*3%
+let incomeList = seq.list();
+for i in range(0, 2) {
+    let loanAmount = new BigDecimal("1.13");
+    let loanAmount2 = new BigDecimal("1.13");
+    let income = NumberUtil.mul(loanAmount, loanAmount2);
+    seq.add(incomeList, income);
+}
+let resMap = seq.map();
+seq.add(resMap, "incomeList", incomeList);
+
+println("resMap: "+resMap);
+return resMap;

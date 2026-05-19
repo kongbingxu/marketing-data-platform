@@ -1,0 +1,107 @@
+use java.util.*;
+use java.math.BigDecimal;
+use cn.hutool.core.util.NumberUtil;
+use java.math.RoundingMode;
+use org.springframework.util.CollectionUtils;
+
+##最终结果集
+let list = seq.list();
+println("开始脚本：: "+actualOutboundNumResultList);
+##循环组装每一天数据
+for i in range(0,count(actualOutboundNumResultList)){
+
+let userType = 0;
+let actual_outbound_num = 0;
+let throughput_num = 0;
+let duration_total = 0;
+let sms_triggers_num = 0;
+let sms_suc_send_num = 0;
+
+let dateMap = reportDateList[0];
+let coefficient = seq.get(coefficientList[0],'coefficient');
+
+println("进入判断");
+if(!CollectionUtils.isEmpty(actualOutboundNumResultList[i])){
+println("actualOutboundNumResultList1111: "+actualOutboundNumResultList[i]);
+userType = seq.get(actualOutboundNumResultList[i],'userType');
+actual_outbound_num = seq.get(actualOutboundNumResultList[i],'actual_outbound_num');
+}
+
+if(!CollectionUtils.isEmpty(throughputNumResultList[i])){
+println("throughputNumResultList1111: "+throughputNumResultList[i]);
+throughput_num = seq.get(throughputNumResultList[i],'throughput_num');
+}
+
+if(!CollectionUtils.isEmpty(durationTotalResultList[i])){
+println("durationTotalResultList1111: "+durationTotalResultList[i]);
+duration_total = seq.get(durationTotalResultList[i],'duration_total');
+}
+
+if(!CollectionUtils.isEmpty(smsTriggersNumResultList[i])){
+println("smsTriggersNumResultList1111: "+smsTriggersNumResultList[i]);
+sms_triggers_num = seq.get(smsTriggersNumResultList[i],'sms_triggers_num');
+}
+
+if(!CollectionUtils.isEmpty(smsSucSendNumResultList[i])){
+println("smsSucSendNumResultList1111: "+smsSucSendNumResultList[i]);
+sms_suc_send_num = seq.get(smsSucSendNumResultList[i],'sms_suc_send_num');
+}
+
+println("actual_outbound_num: "+actual_outbound_num);
+println("throughput_num: "+throughput_num);
+println("duration_total: "+duration_total);
+println("sms_triggers_num: "+sms_triggers_num);
+println("sms_suc_send_num: "+sms_suc_send_num);
+
+let continuity_ratio = 0;
+let sms_trigger_ratio = 0;
+let sms_suc_send_ratio = 0;
+let cost = 0;
+##接通率:接通量/实际外呼量
+if(actual_outbound_num>0){
+    continuity_ratio = NumberUtil.div(throughput_num, actual_outbound_num, 6, RoundingMode.FLOOR);
+}
+println("actual_outbound_num: "+actual_outbound_num);
+##接通短信触发率:短信触发量/接通量
+if(throughput_num>0){
+    sms_trigger_ratio = NumberUtil.div(sms_triggers_num, throughput_num, 6, RoundingMode.FLOOR);
+}
+println("throughput_num: "+throughput_num);
+##短信成功发送率:短信成功发送量/短信触发量
+if(sms_triggers_num>0){
+    sms_suc_send_ratio = NumberUtil.div(sms_suc_send_num, sms_triggers_num, 6, RoundingMode.FLOOR);
+}
+println("sms_triggers_num: "+sms_triggers_num);
+##成本:累计通话时长*X
+println("coefficient: "+coefficient);
+if(actual_outbound_num>0){
+let duration_totalStr = str(duration_total);
+println("duration_totalStr: "+duration_totalStr);
+let decimalcoefficientStr = str(coefficient);
+println("decimalcoefficientStr: "+decimalcoefficientStr);
+cost = NumberUtil.mul(new BigDecimal(duration_totalStr), new BigDecimal(decimalcoefficientStr));
+}
+println("cost: "+cost);
+
+let result = seq.map(
+'report_date',dateMap.report_date,
+'user_type',userType,
+'actual_outbound_num',actual_outbound_num,
+'throughput_num',throughput_num,
+'duration_total',duration_total,
+'sms_triggers_num',sms_triggers_num,
+'sms_suc_send_num',sms_suc_send_num,
+'continuity_ratio',continuity_ratio,
+'sms_trigger_ratio',sms_trigger_ratio,
+'sms_suc_send_ratio',sms_suc_send_ratio,
+'cost',cost,
+'create_time',dateMap.now,
+'update_time',dateMap.now
+);
+println("result: "+result);
+seq.add(list,result);
+println("list: "+list);
+}
+let resMap = seq.map("insertDataList",list);
+println("resMap: "+resMap);
+return resMap;

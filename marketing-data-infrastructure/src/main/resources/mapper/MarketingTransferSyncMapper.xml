@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.MarketingTransferSyncMapper">
+    <select id="findTransferByApiCodeAndCreateTimePage" resultType="com.br.marketing.infrastructure.db.po.MarketingTransferSyncPO">
+        select t2.* from b_marketing_transfer_sync_${transferSyncUser.tCid} t2,(select id from
+        b_marketing_transfer_sync_${transferSyncUser.tCid}
+        <where>
+            <if test="transferSyncUser.apiCode != null and transferSyncUser.apiCode.trim() neq ''">
+                AND api_code=#{transferSyncUser.apiCode}
+            </if>
+            <if test="startTime != null and startTime.trim() neq '' and endTime != null and endTime.trim() neq ''">
+                AND create_time between #{startTime} and #{endTime}
+            </if>
+            <if test="transferSyncUser.ifLogin != null and transferSyncUser.ifLogin.trim() neq ''">
+                AND if_login=#{transferSyncUser.ifLogin}
+            </if>
+            <if test="transferSyncUser.ifApply != null and transferSyncUser.ifApply.trim() neq ''">
+                AND if_apply=#{transferSyncUser.ifApply}
+            </if>
+            <if test="transferSyncUser.applyResult != null and transferSyncUser.applyResult.trim() neq ''">
+                AND apply_result=#{transferSyncUser.applyResult}
+            </if>
+            <if test="transferSyncUser.ifLent != null and transferSyncUser.ifLent.trim() neq ''">
+                AND if_lent=#{transferSyncUser.ifLent}
+            </if>
+            <if test="transferSyncUser.requestData != null and transferSyncUser.requestData.trim() neq ''">
+                AND request_data=#{transferSyncUser.requestData}
+            </if>
+        </where>
+        order by
+        <choose>
+            <when test="orderByClause != null and orderByClause.trim() neq ''">
+                ${orderByClause}
+            </when>
+            <otherwise>
+                id
+            </otherwise>
+        </choose>
+        limit ${rowCount},${offset}
+        ) as t1 where t1.id = t2.id
+    </select>
+
+    <select id="getTransferByStartAndEndDate" resultType="com.br.marketing.infrastructure.db.po.MarketingTransferSyncPO">
+        select t2.* from b_marketing_transfer_sync_${transferSyncUser.tCid} t2,(select id from
+        b_marketing_transfer_sync_${transferSyncUser.tCid}
+        where
+        <if test="transferSyncUser.apiCode != null and transferSyncUser.apiCode.trim() neq ''">
+            api_code=#{transferSyncUser.apiCode}
+        </if>
+        <![CDATA[ and request_data >= #{startDate}  and  request_data <= #{endDate} ]]>
+        order by
+        <choose>
+            <when test="orderByClause != null and orderByClause.trim() neq ''">
+                ${orderByClause}
+            </when>
+            <otherwise>
+                id
+            </otherwise>
+        </choose>
+        limit ${rowCount},${offset}
+        ) as t1 where t1.id = t2.id
+    </select>
+
+    <select id="getTransferByCustNumOrderDatatikv_" resultType="com.br.marketing.infrastructure.db.po.MarketingTransferSyncPO">
+        select * from (
+        select *,row_number() over(partition by cust_num order by create_time desc) as num
+        from b_marketing_transfer_sync_${tCid}
+        where
+        cust_num in
+        <foreach collection="custNums" item="c" separator="," open="(" close=")">
+            #{c}
+        </foreach>
+        ) t where num = 1
+    </select>
+
+    <select id="getTransferBySyncUserAndTime" resultType="com.br.marketing.domain.marketingtransferuser.model.entity.MarketingTransferUserEntity">
+        select *
+        from b_marketing_transfer_sync_${transferSyncUser.tCid}
+        where 1 = 1
+        <if test="transferSyncUser.apiCode != null and transferSyncUser.apiCode.trim() neq ''">
+            and api_code = #{transferSyncUser.apiCode}
+        </if>
+        <![CDATA[ and request_data >= #{startDate} and request_data <= #{endDate} ]]>
+        <if test="expression != null and expression.trim() neq ''">
+            <![CDATA[ and ${expression} ]]>
+        </if>
+        <if test="custNumList != null and custNumList.size() > 0">
+            and cust_num in
+            <foreach collection="custNumList" item="custNum" open="(" separator="," close=")">
+                #{custNum}
+            </foreach>
+        </if>
+        order by id
+    </select>
+
+</mapper>

@@ -1,0 +1,64 @@
+"use com.br.marketing.domain.pushexport.model.entity.internal.dass.input.userdata.DassSingleReqDTO;
+use java.util.*;
+let reslist = new ArrayList();
+for item in callListOfFilterGrade {
+    let phone = rncrOrDecrFunction.digestDecryption(item.caseNum,\"cell\");
+        if(item.caseNum != \"\"){
+            let assemSigle = new DassSingleReqDTO();
+            assemSigle.phone=item.caseNum;
+            assemSigle.source=\"40\";
+            assemSigle.orgname=\"weiyedai\";
+            assemSigle.user_type=\"3\";
+            assemSigle.name=\"1\";
+            assemSigle.uid=item.caseNum;
+            reslist.add(assemSigle);
+        }
+}
+let reslist = seq.map(\"reslist\",reslist);
+reslist;"
+
+"use com.br.marketing.domain.pushexport.model.entity.internal.dass.input.userdata.DassSingleReqDTO;
+use java.util.*;
+let reslist = seq.list();
+for item in callListOfFilterGrade {
+        if(item.caseNum != \"\"){
+            let phone = encrOrDecrFunction.digestDecryption(item.caseNum,\"cell\");
+            println(phone);
+            let assemSigle = new DassSingleReqDTO();
+            assemSigle.phone=item.caseNum;
+            assemSigle.source=\"40\";
+            assemSigle.orgname=\"weiyedai\";
+            assemSigle.userType=\"3\";
+            assemSigle.name=\"1\";
+            assemSigle.uid=item.caseNum;
+            seq.add(reslist, assemSigle);
+        }
+}
+let res = seq.map(\"reslist\",reslist);
+return res;"
+
+"use com.br.marketing.domain.pushexport.model.entity.internal.dass.input.userdata.DassSingleReqDTO;
+let reslist = seq.reduce(callListOfFilterGrade, [], (acc, item) -> {
+     if (item.caseNum != \"\") {
+         let assemSigle = new DassSingleReqDTO();
+         assemSigle.phone = item.caseNum;
+         assemSigle.source = \"40\";
+         assemSigle.orgname = \"weiyedai\";
+         assemSigle.userType = \"3\";
+         assemSigle.name = \"1\";
+         assemSigle.uid = item.caseNum;
+         acc.add(assemSigle);
+     }
+     acc;
+ });
+ reslist;"
+
+
+
+
+println("开始执行脚本1");
+for item in callListOfFilterGrade{
+    println("开始执行脚本2");
+    }
+let reslist = seq.map("list",1);
+reslist

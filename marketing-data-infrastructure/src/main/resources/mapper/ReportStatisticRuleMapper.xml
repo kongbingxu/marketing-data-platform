@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.ReportStatisticRuleMapper">
+    <insert id="batchAdd">
+        INSERT INTO marketing.b_report_statistic_rule
+        (report_id, report_task_id, report_type, report_order, report_rule, report_status, report_date)
+        VALUES
+        <foreach collection ="list" item="item" separator =",">
+            (#{item.reportId}, #{item.reportTaskId}, #{item.reportType}, #{item.reportOrder},
+             #{item.reportRule}, #{item.reportStatus}, #{item.reportDate}
+            )
+        </foreach>
+    </insert>
+</mapper>

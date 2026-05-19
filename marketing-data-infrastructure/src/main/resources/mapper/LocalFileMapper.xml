@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.LocalFileMapper">
+    <update id="updateByPrimaryKeySelective" parameterType="com.br.marketing.infrastructure.db.po.LocalFilePO" >
+        update b_local_file
+        <set >
+            <if test="cid != null" >
+                cid = #{cid,jdbcType=VARCHAR},
+            </if>
+            <if test="apiCode != null" >
+                api_code = #{apiCode,jdbcType=VARCHAR},
+            </if>
+            <if test="fileType != null" >
+                file_type = #{fileType,jdbcType=VARCHAR},
+            </if>
+            <if test="srcPath != null" >
+                src_path = #{srcPath,jdbcType=VARCHAR},
+            </if>
+            <if test="fileName != null" >
+                file_name = #{fileName,jdbcType=VARCHAR},
+            </if>
+            <if test="localPath != null" >
+                local_path = #{localPath,jdbcType=VARCHAR},
+            </if>
+            <if test="status != null" >
+                status = #{status,jdbcType=VARCHAR},
+            </if>
+            <if test="complete != null" >
+                complete = #{complete,jdbcType=VARCHAR},
+            </if>
+            <if test="actualNumber != null" >
+                actual_number = #{actualNumber,jdbcType=INTEGER},
+            </if>
+            <if test="createTime != null" >
+                create_time = #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateTime != null" >
+                update_time = #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="errorActualNumber != null" >
+                error_actual_number = #{errorActualNumber,jdbcType=INTEGER},
+            </if>
+            <if test="pushNumber != null" >
+                push_number = #{pushNumber,jdbcType=INTEGER},
+            </if>
+            <if test="pushStartTime != null" >
+                push_start_time = #{pushStartTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="pushEndTime != null" >
+                push_end_time = #{pushEndTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="pushStatus != null" >
+                push_status = #{pushStatus,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+</mapper>

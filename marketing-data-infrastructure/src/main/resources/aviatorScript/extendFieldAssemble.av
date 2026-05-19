@@ -1,0 +1,23 @@
+use java.util.*;
+use java.math.BigDecimal;
+use cn.hutool.core.util.NumberUtil;
+use java.math.RoundingMode;
+use org.springframework.util.CollectionUtils;
+
+println("script start: " + extendFieldList);
+
+let extendFieldQueryStr = '';
+let tableHeaderExtend = seq.list();
+for field in extendFieldList {
+    extendFieldQueryStr = extendFieldQueryStr+", a.reserve_field1 ->> '$."+field+"' as "+field;
+    let fieldMap = seq.map();
+    seq.add(fieldMap, field, field);
+    seq.add(tableHeaderExtend, fieldMap);
+}
+
+let resMap = seq.map();
+seq.add(resMap, "extendFieldQueryStr", extendFieldQueryStr);
+seq.add(resMap, "tableHeaderExtend", tableHeaderExtend);
+
+println("resMap: "+resMap);
+return resMap;

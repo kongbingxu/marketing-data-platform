@@ -1,0 +1,16 @@
+package com.br.marketing.infrastructure.db.mapper;
+
+import com.br.marketing.infrastructure.db.po.MarketingSepPO;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+/**
+ * <p>
+ * 客户文件分隔符表 Mapper 接口
+ * </p>
+ *
+ * @author WJM
+ * @since 2024-04-03
+ */
+public interface MarketingSepMapper extends BaseMapper<MarketingSepPO> {
+
+}

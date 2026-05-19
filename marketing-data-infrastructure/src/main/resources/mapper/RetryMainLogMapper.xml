@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.RetryMainLogMapper">
+    <insert id="insertSelective" parameterType="com.br.marketing.infrastructure.db.po.RetryMainLogPO" >
+        <selectKey resultType="java.lang.Long" keyProperty="id" order="AFTER" >
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+        insert into b_retry_main_log
+        <trim prefix="(" suffix=")" suffixOverrides="," >
+            <if test="incrId != null" >
+                incr_id,
+            </if>
+            <if test="retryType != null" >
+                retry_type,
+            </if>
+            <if test="retryParam != null" >
+                retry_param,
+            </if>
+            <if test="retryParamType != null" >
+                retry_param_type,
+            </if>
+            <if test="retryService != null" >
+                retry_service,
+            </if>
+            <if test="retryMethod != null" >
+                retry_method,
+            </if>
+            <if test="retryNum != null" >
+                retry_num,
+            </if>
+            <if test="retryMaxNum != null" >
+                retry_max_num,
+            </if>
+            <if test="retryStatus != null" >
+                retry_status,
+            </if>
+            <if test="createTime != null" >
+                create_time,
+            </if>
+            <if test="updateTime != null" >
+                update_time,
+            </if>
+            <if test="serviceType != null" >
+                service_type,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides="," >
+            <if test="incrId != null" >
+                #{incrId,jdbcType=BIGINT},
+            </if>
+            <if test="retryType != null" >
+                #{retryType,jdbcType=INTEGER},
+            </if>
+            <if test="retryParam != null" >
+                #{retryParam,jdbcType=VARCHAR},
+            </if>
+            <if test="retryParamType != null" >
+                #{retryParamType,jdbcType=VARCHAR},
+            </if>
+            <if test="retryService != null" >
+                #{retryService,jdbcType=VARCHAR},
+            </if>
+            <if test="retryMethod != null" >
+                #{retryMethod,jdbcType=VARCHAR},
+            </if>
+            <if test="retryNum != null" >
+                #{retryNum,jdbcType=INTEGER},
+            </if>
+            <if test="retryMaxNum != null" >
+                #{retryMaxNum,jdbcType=INTEGER},
+            </if>
+            <if test="retryStatus != null" >
+                #{retryStatus,jdbcType=INTEGER},
+            </if>
+            <if test="createTime != null" >
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateTime != null" >
+                #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="serviceType != null" >
+                #{serviceType,jdbcType=INTEGER},
+            </if>
+        </trim>
+    </insert>
+</mapper>

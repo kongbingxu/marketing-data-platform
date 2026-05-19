@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.br.marketing.infrastructure.db.mapper.PhoneSaleTransferInfoMapper">
+    <insert id="insertBatch" parameterType="list">
+        insert into b_phone_sale_transfer_info (
+        api_code,
+        cust_num,
+        user_type,
+        org_name,
+        applet_date,
+        data_type,
+        create_time,
+        update_time,
+        transform_status,
+        source_id)values
+        <foreach collection="list" item="data" separator=",">
+            (#{data.apiCode,jdbcType=VARCHAR},
+            #{data.custNum,jdbcType=VARCHAR},
+            #{data.userType,jdbcType=VARCHAR},
+            #{data.orgName,jdbcType=VARCHAR},
+            #{data.appletDate,jdbcType=VARCHAR},
+            #{data.dataType,jdbcType=INTEGER},
+            #{data.createTime,jdbcType=TIMESTAMP},
+            #{data.updateTime,jdbcType=TIMESTAMP},
+            #{data.transformStatus,jdbcType=VARCHAR},
+            #{data.sourceId,jdbcType=BIGINT})
+        </foreach>
+    </insert>
+</mapper>

@@ -1,0 +1,68 @@
+
+{
+    "judgeMethod": "1",
+    "outValidUserKey": "validUserMap",
+    "resultName": "validTransferList"
+}
+
+
+{
+    "contextItems": [
+        "validTransferList","validUserMap"
+    ],
+    "script":"use com.br.marketing.domain.pushexport.model.entity.internal.robotaiapi.input.ConversionData;
+use java.util.*;
+use com.alibaba.fastjson.JSONObject;
+let reslist = seq.list();
+for item in validTransferList {
+    let forbidEvent = jsonAv.extraStr(item.reserveField1,\"forbidEvent\");
+    if(forbidEvent !=nil && forbidEvent !=\"\"){
+        let validUser = validUserMap[item.custNum];
+        if(validUser!=nil){
+            let conversionData = new ConversionData();
+            conversionData.expireDate = validUser.validEndDate+\" 23:59:59\";
+            conversionData.dataId = item.id+\"\";
+            conversionData.inversionStatus =\"2\";
+            conversionData.caseNum = item.custNum;
+            conversionData.cid = item.cid;
+            conversionData.partnerProcessDate=dateHelperAv.dateToStr(item.createTime,\"yyyy-MM-dd HH:mm:ss\");
+            conversionData.inversionInfo=JSONObject.toJSONString(item);
+            seq.add(reslist, conversionData);
+        }
+    }
+}
+let res = seq.map(\"reslist\",reslist);
+return res;",
+    "resultList": [
+        "reslist"
+    ]
+}
+
+{
+    "pushExport": "robotAITransferPush",
+    "contextItems": [
+        "reslist","apiCode"
+    ],
+    "pushMappingRule": {
+        "source": "",
+        "target": "",
+        "mappingList": []
+    },
+    "pushSoleRule": {
+        "soleStrategy": "",
+    },
+    "retryRule": {
+        "retryNowAttempts": 3,
+        "retryDbAttempts": 2,
+        "delay": 2,
+        "delayUnit": "s"
+    },
+    "pushThread": {
+        "coreSize": 2,
+        "maxSize": 2
+    },
+    "pushSpeed": {
+        "pushSpeed": 100,
+        "pushSpeedUnit": "min"
+    }
+}

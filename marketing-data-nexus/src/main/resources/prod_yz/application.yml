@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: data-nexus
+  profiles:
+    active: prod_yz,framework-prod_yz
+  redisson:
+    config: classpath:redisson.yml
+server:
+  port: 18999
+  max-http-post-size: 209715200

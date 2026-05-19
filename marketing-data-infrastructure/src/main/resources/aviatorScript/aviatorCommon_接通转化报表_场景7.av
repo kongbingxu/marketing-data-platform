@@ -1,0 +1,219 @@
+use java.util.*;
+use java.math.BigDecimal;
+use cn.hutool.core.util.NumberUtil;
+use java.math.RoundingMode;
+use org.springframework.util.CollectionUtils;
+
+##最终结果集
+let list = seq.list();
+println("开始脚本：: " + dataResultCollectList);
+
+##进件穿透率，进件人数/数据量
+##批核通过率，批核人数/进件人数
+##批核穿透率，批核人数/数据量
+
+##数据量
+let dataVolumeCollectList = seq.list();
+for i in range(0, 2) {
+    seq.add(dataVolumeCollectList, dataResultCollectList[i]);
+}
+##进件人数
+let applyCollectList = seq.list();
+for i in range(6, 8) {
+    seq.add(applyCollectList, dataResultCollectList[i]);
+}
+##批核人数
+let creditCollectList = seq.list();
+for i in range(8, 10) {
+    seq.add(creditCollectList, dataResultCollectList[i]);
+}
+##登录量
+let loginCollectList = seq.list();
+for i in range(10, 12) {
+    seq.add(loginCollectList, dataResultCollectList[i]);
+}
+##批核金额
+let auditAmountCollectList = seq.list();
+for i in range(18, 20) {
+    seq.add(auditAmountCollectList, dataResultCollectList[i]);
+}
+##发起提现人数
+let withdrowCollectList = seq.list();
+for i in range(12, 14) {
+    seq.add(withdrowCollectList, dataResultCollectList[i]);
+}
+##放款成功人数
+let loanCollectList = seq.list();
+for i in range(14, 16) {
+    seq.add(loanCollectList, dataResultCollectList[i]);
+}
+##放款金额
+let loanAmountCollectList = seq.list();
+for i in range(16, 18) {
+    seq.add(loanAmountCollectList, dataResultCollectList[i]);
+}
+##累计通话分钟数
+let callIntervalCollectList = seq.list();
+for i in range(20, 22) {
+    seq.add(callIntervalCollectList, dataResultCollectList[i]);
+}
+
+
+
+
+
+##进件穿透率，进件人数/数据量
+let applyPenetrationRateList = seq.list();
+for i in range(0, 2) {
+    let dataVolume = dataVolumeCollectList[i][0]['dataVolume'];
+    if(dataVolume>0){
+        let applyCount = applyCollectList[i][0]['applyCount'];
+        let applyPenetrationRate = NumberUtil.div(applyCount, dataVolume, 6, RoundingMode.FLOOR);
+        seq.add(applyPenetrationRateList, applyPenetrationRate);
+    } else {
+        seq.add(applyPenetrationRateList, 0);
+    }
+}
+
+
+##批核通过率，批核人数/进件人数
+let creditRateList = seq.list();
+for i in range(0, 2) {
+    let applyCount = applyCollectList[i][0]['applyCount'];
+    if(applyCount>0){
+        let creditCount = creditCollectList[i][0]['creditCount'];
+        let creditRate = NumberUtil.div(creditCount, applyCount, 6, RoundingMode.FLOOR);
+        seq.add(creditRateList, creditRate);
+    } else {
+        seq.add(creditRateList, 0);
+    }
+}
+
+##批核穿透率，批核人数/数据量
+let creditPenetrationRateList = seq.list();
+for i in range(0, 2) {
+    let dataVolume = dataVolumeCollectList[i][0]['dataVolume'];
+    if(dataVolume>0){
+        let creditCount = creditCollectList[i][0]['creditCount'];
+        let creditPenetrationRate = NumberUtil.div(creditCount, dataVolume, 6, RoundingMode.FLOOR);
+        seq.add(creditPenetrationRateList, creditPenetrationRate);
+    } else {
+        seq.add(creditPenetrationRateList, 0);
+    }
+}
+
+##登录率，登录量/案件量
+let loginRateList = seq.list();
+for i in range(0, 2) {
+    let dataVolume = dataVolumeCollectList[i][0]['dataVolume'];
+    if(dataVolume>0){
+        let loginCount = loginCollectList[i][0]['loginCount'];
+        let loginRate = NumberUtil.div(loginCount, dataVolume, 6, RoundingMode.FLOOR);
+        seq.add(loginRateList, loginRate);
+    } else {
+        seq.add(loginRateList, 0);
+    }
+}
+
+##批核件均，批核金额/批核人数
+let creditAveList = seq.list();
+for i in range(0, 2) {
+    let creditCount = creditCollectList[i][0]['creditCount'];
+    if(creditCount>0){
+        let auditAmount = auditAmountCollectList[i][0]['auditAmount'];
+        let creditAve = NumberUtil.div(auditAmount, creditCount, 6, RoundingMode.FLOOR);
+        seq.add(creditAveList, creditAve);
+    } else {
+        seq.add(creditAveList, 0);
+    }
+}
+
+##发起提现率, 发起提现人数/批核人数
+let withdrowRateList = seq.list();
+for i in range(0, 2) {
+    let creditCount = creditCollectList[i][0]['creditCount'];
+    if(creditCount>0){
+        let withdrowCount = withdrowCollectList[i][0]['withdrowCount'];
+        let withdrowRate = NumberUtil.div(withdrowCount, creditCount, 6, RoundingMode.FLOOR);
+        seq.add(withdrowRateList, withdrowRate);
+    } else {
+        seq.add(withdrowRateList, 0);
+    }
+}
+
+
+##放款成功穿透率,放款成功人数/数据量
+let loanPenetrationRateList = seq.list();
+for i in range(0, 2) {
+    let dataVolume = dataVolumeCollectList[i][0]['dataVolume'];
+    if(dataVolume>0){
+        let loanCount = loanCollectList[i][0]['loanCount'];
+        let loanPenetrationRate = NumberUtil.div(loanCount, dataVolume, 6, RoundingMode.FLOOR);
+        seq.add(loanPenetrationRateList, loanPenetrationRate);
+    } else {
+        seq.add(loanPenetrationRateList, 0);
+    }
+}
+
+##放款人均,放款金额/放款成功人数
+let loanAveList = seq.list();
+for i in range(0, 2) {
+    let loanCount = loanCollectList[i][0]['loanCount'];
+    if(loanCount>0){
+        let loanAmount = loanAmountCollectList[i][0]['loanAmount'];
+        let loanAve = NumberUtil.div(loanAmount, loanCount, 6, RoundingMode.FLOOR);
+        seq.add(loanAveList, loanAve);
+    } else {
+        seq.add(loanAveList, 0);
+    }
+}
+
+##名单产能,放款成功金额/数据量
+let loanCapacityList = seq.list();
+for i in range(0, 2) {
+    let dataVolume = dataVolumeCollectList[i][0]['dataVolume'];
+    if(dataVolume>0){
+        let loanAmount = loanAmountCollectList[i][0]['loanAmount'];
+        let loanCapacity = NumberUtil.div(loanAmount, dataVolume, 6, RoundingMode.FLOOR);
+        seq.add(loanCapacityList, loanCapacity);
+    } else {
+        seq.add(loanCapacityList, 0);
+    }
+}
+
+##收入, 放款成功金额*3%
+let incomeList = seq.list();
+for i in range(0, 2) {
+    let loanAmount = loanAmountCollectList[i][0]['loanAmount'];
+    let loanAmountStr = str(loanAmount);
+    let incomeRateStr = str('0.03');
+    let income = NumberUtil.mul(new BigDecimal(loanAmountStr), new BigDecimal(incomeRateStr));
+    seq.add(incomeList, income);
+}
+
+##成本,场景7的累计通话分钟数*0.15
+let costList = seq.list();
+for i in range(0, 2) {
+    let callInterval = callIntervalCollectList[i][0]['callInterval'];
+    let callIntervalStr = str(callInterval);
+    let costRateStr = str('0.15');
+    let cost = NumberUtil.mul(new BigDecimal(callIntervalStr), new BigDecimal(costRateStr));
+    seq.add(costList, cost);
+}
+
+
+let resMap = seq.map();
+seq.add(resMap, "applyPenetrationRateList", applyPenetrationRateList);
+seq.add(resMap, "creditRateList", creditRateList);
+seq.add(resMap, "creditPenetrationRateList", creditPenetrationRateList);
+seq.add(resMap, "loginRateList", loginRateList);
+seq.add(resMap, "creditAveList", creditAveList);
+seq.add(resMap, "withdrowRateList", withdrowRateList);
+seq.add(resMap, "loanPenetrationRateList", loanPenetrationRateList);
+seq.add(resMap, "loanAveList", loanAveList);
+seq.add(resMap, "loanCapacityList", loanCapacityList);
+seq.add(resMap, "incomeList", incomeList);
+seq.add(resMap, "costList", costList);
+
+println("resMap: "+resMap);
+return resMap;

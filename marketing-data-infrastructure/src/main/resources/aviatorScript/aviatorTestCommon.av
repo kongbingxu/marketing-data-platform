@@ -1,0 +1,7 @@
+use java.util.*;
+
+let fieldMap = seq.map('field1', 1, 'field2', 2);
+let fieldList = seq.list(fieldMap);
+let resMap = seq.map("fieldList",fieldList);
+println(resMap);
+return resMap;

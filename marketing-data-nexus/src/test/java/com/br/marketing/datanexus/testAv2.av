@@ -1,0 +1,42 @@
+##use com.br.marketing.domain.pushexport.model.entity.internal.dass.input.userdata.DassSingleReqDTO;
+##use java.util.*;
+##let reslist = seq.list();
+##let callListOfFilterGrade = seq.list();
+##let o1 = seq.map();
+##seq.add(o1,"intentionGrade","A");
+##seq.add(o1,"userProperties","{\"callTime\":0,\"gender\":1}");
+##let o2 = seq.map();
+##seq.add(o2,"detail",o1);
+##seq.add(o2,"caseNum","123");
+##seq.add(callListOfFilterGrade,o2);
+##for item in callListOfFilterGrade {
+##        if(item.caseNum != ""){
+##            let cellInit = encrOrDecrFunction.digestDecryption(item.caseNum,"cell");
+##            if(cellInit != ""){
+##            let assemSigle = new DassSingleReqDTO();
+##            assemSigle.phone=cellInit;
+##            assemSigle.source="10001";
+##            assemSigle.orgname="huajiajiafang";
+##            assemSigle.userType="1";
+##            assemSigle.name="1";
+##            assemSigle.uid=item.caseNum;
+##			assemSigle.level=item.detail.intentionGrade;
+##			if(item.detail.userProperties !=""){
+##			let gender = jsonAv.extraInteger(item.detail.userProperties,"gender");
+##			if(gender==1){
+##			assemSigle.gender="男";
+##			}
+##			if(gender==0){
+##			assemSigle.gender="女";
+##			}
+##			}
+##            seq.add(reslist, assemSigle);
+##         }
+##        }
+##}
+##let res = seq.map("reslist",reslist);
+
+let a = "123";
+if(a != nil && a!=""){
+return "345";
+}
